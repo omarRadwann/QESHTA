@@ -68,12 +68,12 @@ export function ShopFooter() {
         ))}
       </div>
 
-      <Link className={styles.wordmark} href="/" aria-label="QESHTA home">
+      <Link className={styles.wordmark} href="/" aria-label="eline home">
         <img
-          src={assetPath("/images/qeshta-logo.png")}
-          alt="QESHTA"
-          width={563}
-          height={169}
+          src={assetPath("/images/eline-logo.jpg")}
+          alt="eline"
+          width={1280}
+          height={615}
         />
       </Link>
 

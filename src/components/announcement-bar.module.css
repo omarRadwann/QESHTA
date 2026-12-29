@@ -1,6 +1,7 @@
 .bar {
   align-items: center;
-  background: #050505;
+  background: var(--foreground);
+  border-bottom: 2px solid var(--brand-red);
   color: #ffffff;
   display: flex;
   height: var(--ann-h);

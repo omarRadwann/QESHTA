@@ -197,8 +197,8 @@
 }
 
 .cartButton {
-  background: #050505;
-  border: 1px solid #050505;
+  background: var(--brand-action);
+  border: 1px solid var(--brand-action);
   color: #ffffff;
   cursor: pointer;
   font-size: 0.74rem;

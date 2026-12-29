@@ -19,14 +19,14 @@
 /* Solid background once scrolled (homepage) */
 .header.scrolled {
   background: #ffffff;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--border);
   color: #050505;
 }
 
 /* Inner pages: always solid */
 .light {
   background: #ffffff;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--border);
   color: #050505;
 }
 
@@ -74,19 +74,12 @@
 
 .logo {
   display: block;
-  width: 150px;
+  width: 112px;
 }
 
 .logo img {
-  filter: invert(1) brightness(4);
   height: auto;
-  transition: filter 0.25s ease;
   width: 100%;
-}
-
-.scrolled .logo img,
-.light .logo img {
-  filter: none;
 }
 
 /* Hamburger (mobile only) */
@@ -169,7 +162,7 @@
   }
 
   .logo {
-    width: 122px;
+    width: 96px;
   }
 }
 

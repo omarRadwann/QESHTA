@@ -292,8 +292,8 @@
 }
 
 .checkout {
-  background: #050505;
-  border: 1px solid #050505;
+  background: var(--brand-action);
+  border: 1px solid var(--brand-action);
   color: #ffffff;
   font-size: 0.78rem;
   font-weight: 700;

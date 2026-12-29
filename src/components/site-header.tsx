@@ -229,12 +229,12 @@ export function SiteHeader({ variant = "overlay" }: SiteHeaderProps) {
           </nav>
         </div>
 
-        <Link className={styles.logo} href="/" aria-label="QESHTA home">
+        <Link className={styles.logo} href="/" aria-label="eline home">
           <img
-            src={assetPath("/images/qeshta-logo.png")}
-            alt="QESHTA"
-            width={563}
-            height={169}
+            src={assetPath("/images/eline-logo.jpg")}
+            alt="eline"
+            width={1280}
+            height={615}
           />
         </Link>
 

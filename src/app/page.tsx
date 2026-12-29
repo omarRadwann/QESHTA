@@ -29,7 +29,7 @@ export default function Home() {
       name: siteConfig.name,
       legalName: siteConfig.legalName,
       url: siteConfig.siteUrl,
-      logo: siteAssetUrl("/images/qeshta-logo.png"),
+      logo: siteAssetUrl("/images/eline-logo.jpg"),
       description: siteConfig.description,
     },
     {
@@ -58,8 +58,13 @@ export default function Home() {
       </h1>
 
       <div className={styles.canvas}>
-        <section className={styles.hero} aria-label="QESHTA new collection">
-          <SiteHeader />
+        <SiteHeader variant="light" />
+        <section className={styles.hero} aria-labelledby="collection-title">
+          <div className={styles.heroCopy}>
+            <p>Spring ’26 Collection</p>
+            <h2 id="collection-title">Sculpted leather.<br />Quiet luxury.</h2>
+            <Link href="/shop/">Shop the collection <span aria-hidden="true">↗</span></Link>
+          </div>
           <img
             className={styles.heroImage}
             src={assetPath("/images/hero-editorial.jpg")}
@@ -69,9 +74,6 @@ export default function Home() {
             decoding="async"
             fetchPriority="high"
           />
-          <div className={styles.heroCopy}>
-            <p>Which sets the character the entire collection</p>
-          </div>
         </section>
 
         <section id="collection" className={styles.editorialGrid} aria-label="Collection stories">
