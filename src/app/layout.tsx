@@ -63,13 +63,13 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: assetPath("/favicon.ico"),
+    icon: { url: assetPath("/images/eline-logo.jpg"), type: "image/jpeg" },
   },
 };
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#0b0b0b",
+  themeColor: "#faf8f4",
 };
 
 export default function RootLayout({

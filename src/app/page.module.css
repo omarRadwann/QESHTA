@@ -1,12 +1,12 @@
 .shell {
-  background: #ffffff;
-  color: #050505;
+  background: var(--background);
+  color: var(--foreground);
   min-height: 100vh;
   padding: 0;
 }
 
 .canvas {
-  background: #ffffff;
+  background: var(--background);
   margin: 0;
   overflow: hidden;
   width: 100%;
@@ -25,40 +25,58 @@
 }
 
 .hero {
-  aspect-ratio: 1.84;
-  background: #22170f;
-  min-height: 560px;
-  overflow: hidden;
-  position: relative;
-  width: 100%;
+  background: var(--surface-muted);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  min-height: clamp(420px, 48vw, 680px);
 }
 
 .heroImage {
-  inset: 0;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-  position: absolute;
+  object-position: 62% center;
   width: 100%;
 }
 
 .heroCopy {
-  color: #ffffff;
-  left: 50%;
-  line-height: 1.06;
-  position: absolute;
-  text-align: center;
-  top: 50%;
-  transform: translate(-50%, 58%);
-  width: 260px;
-  z-index: 2;
+  align-content: center;
+  display: grid;
+  justify-items: start;
+  padding: clamp(26px, 5vw, 88px);
 }
 
 .heroCopy p {
-  font-size: 0.77rem;
-  font-weight: 800;
-  margin: 0;
+  border-left: 3px solid var(--brand-red);
+  color: var(--brand-action);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin: 0 0 22px;
+  padding-left: 10px;
   text-transform: uppercase;
+}
+
+.heroCopy h2 {
+  font: 400 clamp(2.4rem, 5vw, 5.4rem)/0.98 var(--font-editorial);
+  letter-spacing: -0.055em;
+  margin: 0 0 32px;
+}
+
+.heroCopy a {
+  align-items: center;
+  background: var(--brand-action);
+  color: white;
+  display: inline-flex;
+  font-size: 0.82rem;
+  font-weight: 600;
+  gap: 18px;
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none;
+}
+
+.heroCopy a:hover {
+  background: var(--brand-action-hover);
 }
 
 .editorialGrid,
@@ -84,7 +102,7 @@
 }
 
 .storyPanel {
-  background: #ffffff;
+  background: var(--background);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -127,7 +145,7 @@
 }
 
 .selected {
-  background: #ffffff;
+  background: var(--background);
   padding: 72px 24px 42px;
 }
 
@@ -179,7 +197,7 @@
 }
 
 .bestSellers {
-  background: #ffffff;
+  background: var(--background);
   padding: 64px 24px 42px;
 }
 
@@ -198,16 +216,16 @@
 
 .sectionHeader h2 {
   font-size: clamp(1.7rem, 5vw, 4.8rem);
-  font-weight: 500;
-  letter-spacing: 0;
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  letter-spacing: -0.045em;
   line-height: 0.94;
   margin: 0;
   max-width: 760px;
-  text-transform: uppercase;
 }
 
 .sectionHeader a {
-  color: #050505;
+  color: var(--foreground);
   font-size: 0.78rem;
   font-weight: 800;
   text-decoration: underline;
@@ -228,7 +246,7 @@
 }
 
 .pager {
-  color: #050505;
+  color: var(--foreground);
   display: flex;
   font-size: 0.82rem;
   gap: 9px;
@@ -246,7 +264,7 @@
 
 .newsletterPanel {
   align-items: end;
-  background: #f3efe9;
+  background: var(--surface-muted);
   display: grid;
   gap: 32px;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
@@ -255,12 +273,12 @@
 
 .newsletterPanel h2 {
   font-size: clamp(1.8rem, 5vw, 4.7rem);
-  font-weight: 500;
-  letter-spacing: 0;
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  letter-spacing: -0.045em;
   line-height: 0.94;
   margin: 0;
   max-width: 780px;
-  text-transform: uppercase;
 }
 
 .newsletterForm {
@@ -285,7 +303,7 @@
 .newsletterForm input {
   background: transparent;
   border: 0;
-  color: #050505;
+  color: var(--foreground);
   flex: 1;
   min-height: 44px;
   min-width: 0;
@@ -294,7 +312,7 @@
 .newsletterForm button {
   background: transparent;
   border: 0;
-  color: #050505;
+  color: var(--foreground);
   cursor: pointer;
   font-size: 0.78rem;
   font-weight: 800;
@@ -305,15 +323,6 @@
 @media (max-width: 900px) {
   .canvas {
     width: 100%;
-  }
-
-  .hero {
-    aspect-ratio: auto;
-    min-height: 620px;
-  }
-
-  .heroImage {
-    object-position: 62% center;
   }
 
   .editorialGrid,
@@ -343,13 +352,17 @@
   }
 
   .hero {
-    min-height: 620px;
+    grid-template-columns: 1fr;
+    min-height: auto;
   }
 
   .heroCopy {
-    top: auto;
-    bottom: 118px;
-    transform: translateX(-50%);
+    padding: 38px 20px;
+  }
+
+  .heroImage {
+    aspect-ratio: 5 / 4;
+    height: auto;
   }
 
   .editorialGrid,

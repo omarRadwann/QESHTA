@@ -74,6 +74,9 @@ type BannerDraft = {
   sortOrder: string;
 };
 type ProductDraft = {
+  allowBackorder: boolean;
+  featured: boolean;
+  status: CatalogProductStatus;
   alt: string;
   category: string;
   collection: string;
@@ -96,16 +99,13 @@ type ProductDraft = {
 };
 
 type NewProductDraft = ProductDraft & {
-  allowBackorder: boolean;
-  featured: boolean;
   productId: string;
-  status: CatalogProductStatus;
 };
 
 const views: { label: string; value: AdminView }[] = [
+  { label: "Products", value: "products" },
   { label: "Overview", value: "overview" },
   { label: "Orders", value: "orders" },
-  { label: "Products", value: "products" },
   { label: "Content", value: "content" },
   { label: "Customers", value: "customers" },
 ];
@@ -121,7 +121,7 @@ export function AdminDashboard() {
   const [accessState, setAccessState] = useState<AccessState>(
     supabaseReady ? "booting" : "unconfigured",
   );
-  const [activeView, setActiveView] = useState<AdminView>("overview");
+  const [activeView, setActiveView] = useState<AdminView>("products");
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [snapshot, setSnapshot] = useState<AdminSnapshot | null>(null);
   const [orderDrafts, setOrderDrafts] = useState<Record<string, OrderDraft>>({});
@@ -391,35 +391,29 @@ export function AdminDashboard() {
     }
   }
 
-  async function handleProductPatch(
-    productId: string,
-    patch: {
-      allow_backorder?: boolean;
-      featured?: boolean;
-      status?: CatalogProductStatus;
-    },
-  ) {
-    setIsSaving(true);
-    setMessage("");
-
-    try {
-      const supabase = getSupabaseBrowserClient();
-      await updateCatalogProduct(supabase, productId, patch);
-      await refreshSnapshot("Product settings saved.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Product update failed.");
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
   async function handleProductSave(productId: string) {
     const draft = productDrafts[productId];
-    if (!draft) return;
+    const saved = snapshot?.catalogProducts.find((product) => product.product_id === productId);
+    if (!draft || !saved) return;
 
     const productPayload = buildProductPayloadFromDraft(draft);
     if ("error" in productPayload) {
       setMessage(productPayload.error || "Product validation failed.");
+      return;
+    }
+
+    const original = buildProductPayloadFromDraft(makeProductDraft(saved));
+    const edited = productPayload.value;
+    const previous = original.value;
+    const fields = Object.keys(edited) as (keyof typeof edited)[];
+    const patch = Object.fromEntries(
+      fields
+        .filter((field) => JSON.stringify(edited[field]) !== JSON.stringify(previous?.[field]))
+        .map((field) => [field, edited[field]]),
+    );
+
+    if (Object.keys(patch).length === 0) {
+      setMessage("No changes to save.");
       return;
     }
 
@@ -428,8 +422,15 @@ export function AdminDashboard() {
 
     try {
       const supabase = getSupabaseBrowserClient();
-      await updateCatalogProduct(supabase, productId, productPayload.value);
-      await refreshSnapshot("Product saved.");
+      const updated = await updateCatalogProduct(supabase, productId, patch, saved.updated_at);
+      setSnapshot((current) => current && ({
+        ...current,
+        catalogProducts: current.catalogProducts
+          .map((product) => product.product_id === productId ? updated : product)
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      }));
+      setProductDrafts((current) => ({ ...current, [productId]: makeProductDraft(updated) }));
+      setMessage("Product saved.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Product update failed.");
     } finally {
@@ -467,10 +468,7 @@ export function AdminDashboard() {
       const supabase = getSupabaseBrowserClient();
       await createCatalogProduct(supabase, {
         ...productPayload.value,
-        allow_backorder: newProductDraft.allowBackorder,
-        featured: newProductDraft.featured,
         product_id: productId,
-        status: newProductDraft.status,
       });
       setNewProductDraft(makeEmptyProductDraft());
       await refreshSnapshot("Product created.");
@@ -729,6 +727,7 @@ export function AdminDashboard() {
           <button
             key={view.value}
             className={activeView === view.value ? styles.activeView : ""}
+            aria-current={activeView === view.value ? "page" : undefined}
             type="button"
             onClick={() => {
               setActiveView(view.value);
@@ -740,7 +739,7 @@ export function AdminDashboard() {
         ))}
       </nav>
 
-      {message ? <p className={styles.statusMessage}>{message}</p> : null}
+      <div role="status">{message && <p className={styles.statusMessage}>{message}</p>}</div>
 
       {activeView === "overview" ? (
         <>
@@ -777,7 +776,6 @@ export function AdminDashboard() {
                 onImageUpload={(productId, file, _field, onUploaded) =>
                   handleImageUpload(file, productId, onUploaded)
                 }
-                onPatch={handleProductPatch}
                 onProductSave={handleProductSave}
                 products={snapshot.catalogProducts
                   .filter(
@@ -835,7 +833,7 @@ export function AdminDashboard() {
       {activeView === "products" ? (
         <section aria-labelledby="products-title">
           <SectionHeading
-            title="Product operations"
+            title="Products"
             id="products-title"
             meta={`${filteredProducts.length} shown`}
           />
@@ -862,18 +860,21 @@ export function AdminDashboard() {
               </select>
             }
           />
-          <ProductCreateForm
-            disabled={isSaving}
-            draft={newProductDraft}
-            onChange={setNewProductDraft}
-            onCreate={handleProductCreate}
-            onImageUpload={(file, field, onUploaded) => {
-              const productScope = normalizeProductId(
-                newProductDraft.productId || newProductDraft.name || "new-product",
-              );
-              void handleImageUpload(file, productScope, onUploaded);
-            }}
-          />
+          <details className={styles.addProduct}>
+            <summary>Add a product</summary>
+            <ProductCreateForm
+              disabled={isSaving}
+              draft={newProductDraft}
+              onChange={setNewProductDraft}
+              onCreate={handleProductCreate}
+              onImageUpload={(file, _field, onUploaded) => {
+                const productScope = normalizeProductId(
+                  newProductDraft.productId || newProductDraft.name || "new-product",
+                );
+                void handleImageUpload(file, productScope, onUploaded);
+              }}
+            />
+          </details>
           <ProductTable
             disabled={isSaving}
             drafts={productDrafts}
@@ -882,7 +883,6 @@ export function AdminDashboard() {
             onImageUpload={(productId, file, _field, onUploaded) =>
               handleImageUpload(file, productId, onUploaded)
             }
-            onPatch={handleProductPatch}
             onProductSave={handleProductSave}
             products={filteredProducts}
           />
@@ -1070,7 +1070,7 @@ function OrderTable({
               onDraftChange((current) => ({
                 ...current,
                 [order.id]: {
-                  ...draft,
+                  ...(current[order.id] ?? draft),
                   ...patch,
                 },
               }));
@@ -1574,7 +1574,6 @@ function ProductTable({
   onDraftChange,
   onDelete,
   onImageUpload,
-  onPatch,
   onProductSave,
   products,
 }: {
@@ -1587,14 +1586,6 @@ function ProductTable({
     file: File,
     field: "detailHeroImage" | "image",
     onUploaded: (publicUrl: string) => void,
-  ) => void;
-  onPatch: (
-    productId: string,
-    patch: {
-      allow_backorder?: boolean;
-      featured?: boolean;
-      status?: CatalogProductStatus;
-    },
   ) => void;
   onProductSave: (productId: string) => void;
   products: AdminSnapshot["catalogProducts"];
@@ -1626,7 +1617,7 @@ function ProductTable({
               onDraftChange((current) => ({
                 ...current,
                 [product.product_id]: {
-                  ...draft,
+                  ...(current[product.product_id] ?? draft),
                   ...patch,
                 },
               }));
@@ -1669,13 +1660,11 @@ function ProductTable({
                     <select
                       aria-label={`Status for ${product.name}`}
                       className={styles.statusSelect}
-                      data-status={product.status}
+                      data-status={draft.status}
                       disabled={disabled}
-                      value={product.status}
+                      value={draft.status}
                       onChange={(event) =>
-                        onPatch(product.product_id, {
-                          status: event.target.value as CatalogProductStatus,
-                        })
+                        updateDraft({ status: event.target.value as CatalogProductStatus })
                       }
                     >
                       {catalogStatuses.map((status) => (
@@ -1712,13 +1701,11 @@ function ProductTable({
                   <td data-label="Backorder">
                     <label className={styles.switchLabel}>
                       <input
-                        checked={product.allow_backorder}
+                        checked={draft.allowBackorder}
                         disabled={disabled}
                         type="checkbox"
                         onChange={(event) =>
-                          onPatch(product.product_id, {
-                            allow_backorder: event.target.checked,
-                          })
+                          updateDraft({ allowBackorder: event.target.checked })
                         }
                       />
                       Allow
@@ -1727,13 +1714,11 @@ function ProductTable({
                   <td data-label="Featured">
                     <label className={styles.switchLabel}>
                       <input
-                        checked={product.featured}
+                        checked={draft.featured}
                         disabled={disabled}
                         type="checkbox"
                         onChange={(event) =>
-                          onPatch(product.product_id, {
-                            featured: event.target.checked,
-                          })
+                          updateDraft({ featured: event.target.checked })
                         }
                       />
                       Feature
@@ -2330,6 +2315,9 @@ function makeProductDraft(product: AdminSnapshot["catalogProducts"][number]): Pr
   const fallback = getProductById(product.product_id);
 
   return {
+    allowBackorder: product.allow_backorder,
+    featured: product.featured,
+    status: product.status as CatalogProductStatus,
     alt: product.alt ?? fallback?.alt ?? product.name,
     category: product.category || fallback?.category || productCategoryOptions[0],
     collection: product.collection || fallback?.collection || "Spring 26",
@@ -2342,7 +2330,7 @@ function makeProductDraft(product: AdminSnapshot["catalogProducts"][number]): Pr
     detailTabsJson: stringifyJson(product.detail_tabs ?? fallback?.detailTabs),
     image: product.image,
     inventoryQuantity: String(product.inventory_quantity),
-    isNew: product.is_new || Boolean(fallback?.isNew),
+    isNew: product.is_new,
     lowStockThreshold: String(product.low_stock_threshold),
     material: product.material ?? fallback?.material ?? "",
     name: product.name,
@@ -2457,6 +2445,9 @@ function buildProductPayloadFromDraft(draft: ProductDraft) {
   }
 
   if (
+    !draft.price.trim() ||
+    !draft.inventoryQuantity.trim() ||
+    !draft.lowStockThreshold.trim() ||
     !Number.isFinite(price) ||
     price < 0 ||
     !Number.isInteger(inventoryQuantity) ||
@@ -2475,6 +2466,9 @@ function buildProductPayloadFromDraft(draft: ProductDraft) {
 
   return {
     value: {
+      allow_backorder: draft.allowBackorder,
+      featured: draft.featured,
+      status: draft.status,
       alt: draft.alt.trim() || name,
       category,
       collection,

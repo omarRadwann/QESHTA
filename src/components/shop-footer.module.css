@@ -1,6 +1,6 @@
 .footer {
-  background: #ffffff;
-  border-top: 1px solid #ececec;
+  background: var(--background);
+  border-top: 1px solid var(--border);
   color: #050505;
   padding: 64px 24px 30px;
 }
@@ -109,11 +109,12 @@
 .wordmark {
   display: block;
   margin: 40px auto 26px;
-  width: min(92%, 1000px);
+  width: min(56%, 430px);
 }
 
 .wordmark img {
   display: block;
+  mix-blend-mode: multiply;
   height: auto;
   width: 100%;
 }

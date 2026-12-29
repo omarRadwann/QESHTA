@@ -6,8 +6,8 @@
   --line-strong: #ddd5c9;
   --canvas: #f5f2ec;
   --card: #ffffff;
-  --accent: #5e2530;
-  --accent-hover: #4a1d26;
+  --accent: var(--brand-action);
+  --accent-hover: var(--brand-action-hover);
 
   background: var(--canvas);
   color: var(--ink);
@@ -1167,4 +1167,16 @@
     align-items: start;
     grid-template-columns: 1fr;
   }
+}
+
+.addProduct {
+  margin: 0 0 18px;
+}
+
+.addProduct summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
+  width: fit-content;
 }

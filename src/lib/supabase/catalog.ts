@@ -159,7 +159,7 @@ export function catalogProductToProduct(
     description,
     tags: product.tags.length > 0 ? product.tags : fallback?.tags ?? [category.toLowerCase()],
     featured: product.featured,
-    isNew: product.is_new || fallback?.isNew,
+    isNew: product.is_new,
     detailHeroImage: product.detail_hero_image || fallback?.detailHeroImage,
     detailHeroAlt: product.detail_hero_alt || fallback?.detailHeroAlt,
     detailTabs,

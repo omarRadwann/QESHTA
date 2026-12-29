@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #050505;
+  --background: #faf8f4;
+  --foreground: #25211e;
+  --surface: #ffffff;
+  --surface-muted: #f0eae2;
+  --border: #e4dbd1;
+  --brand-red: #d9494a;
+  --brand-action: #a83135;
+  --brand-action-hover: #88282b;
+  --font-editorial: Georgia, "Times New Roman", serif;
   --font-qeshta: var(--font-barlow), "Avenir Next Condensed", "Avenir Next",
     "Arial Narrow", Arial, sans-serif;
   /* Fixed top chrome (announcement bar + header) */

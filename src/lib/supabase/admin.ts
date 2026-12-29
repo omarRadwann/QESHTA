@@ -167,16 +167,22 @@ export async function updateCatalogProduct(
     | "tags"
     | "variants"
   >,
-) {
-  const { error } = await supabase
+  expectedUpdatedAt: string,
+): Promise<CatalogProduct> {
+  const { data, error } = await supabase
     .from("catalog_products")
     .update({
       ...patch,
       updated_at: new Date().toISOString(),
     })
-    .eq("product_id", productId);
+    .eq("product_id", productId)
+    .eq("updated_at", expectedUpdatedAt)
+    .select("*")
+    .maybeSingle();
 
   if (error) throw error;
+  if (!data) throw new Error("The product changed or is unavailable. Refresh the dashboard before saving again.");
+  return data;
 }
 
 export async function createCatalogProduct(
